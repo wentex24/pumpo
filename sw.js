@@ -1,7 +1,7 @@
-// Gym Tracker – Service Worker
+// Pumpo – Service Worker
 // Network-first für die App-Dateien (immer aktuell, offline aus dem Cache).
 // Supabase-Anfragen (Login, Daten) werden NIE gecacht.
-const CACHE = 'gym-tracker-v4-2';
+const CACHE = 'pumpo-v1';
 const APP_FILES = [
   './',
   './index.html',
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Gym Tracker', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Pumpo', {
     body: d.body || '',
     tag: d.tag || 'gt',
     icon: './icons/icon-192.png',

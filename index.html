@@ -21,7 +21,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<title>Gym Tracker</title>
+<title>Pumpo</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
@@ -2488,7 +2488,7 @@ function friendsPage() {
       ${fr.length ? `<div class="list">${fr.map((f) => `<div class="swipe-row" data-fr="${f}"><button class="row-del" data-unf>Entfernen</button><div class="row-in"><div class="list-row"><span class="lead">${avatar(f, 32)}<span style="margin-left:4px">${esc(nameOf(f))}</span></span></div></div></div>`).join('')}</div>
         <div class="list-foot">Zum Entfernen nach links wischen.</div>`
         : '<div class="card first-hint" style="padding:16px">Schick deinen Code an Freunde – oder gib ihren Code oben ein. Dann könnt ihr euch zum Training einladen.</div>'}`;
-    const shareText = () => `Trainier mit mir im Gym Tracker! Mein Freundes-Code: ${code}\n${location.origin + location.pathname}`;
+    const shareText = () => `Trainier mit mir im Pumpo! Mein Freundes-Code: ${code}\n${location.origin + location.pathname}`;
     $('[data-copy]', p.scroll).addEventListener('click', async () => { try { await navigator.clipboard.writeText(code); toast('Code kopiert'); haptic(); } catch { toast('Kopieren nicht möglich'); } });
     $('[data-share]', p.scroll).addEventListener('click', async () => {
       if (navigator.share) { try { await navigator.share({ text: shareText() }); } catch {} }
@@ -3159,7 +3159,7 @@ async function showAuth(msg) {
   let via = 'email', step = 'start', target = '', cooldown = 0, timer = null;
   const root = h(`<div class="screen auth"><div class="inner">
     <img class="logo" src="./icons/icon-192.png" alt="">
-    <h1>Gym Tracker</h1>
+    <h1>Pumpo</h1>
     <div class="lead">Dein Training. Jeder Satz, jeder Fortschritt.</div>
     <div class="auth-box"></div>
     <div class="form-msg" role="status" aria-live="polite"></div>
@@ -3183,7 +3183,7 @@ async function showAuth(msg) {
         <button class="primary" type="submit"><span>Code senden</span></button>
       </form>
       <button class="linkbtn" data-pw>Mit Passwort anmelden</button>
-      <div class="auth-foot">Wir schicken dir einen 6-stelligen Code – kein Passwort nötig. Neu hier? Der Account wird dabei automatisch angelegt.<br><a href="#" data-privacy>Datenschutzhinweis</a></div>`;
+      <div class="auth-foot">Wir schicken dir einen 6-stelligen Code – kein Passwort nötig. Neu hier? Der Account wird dabei automatisch angelegt.<br><a href="#" data-privacy>Datenschutz</a> · <a href="nutzungsbedingungen.html" target="_blank">Nutzungsbedingungen</a></div>`;
     box.querySelectorAll('[data-oauth]').forEach((b) => b.addEventListener('click', async () => {
       busy(b, true); say('');
       try { const r = await api.oauth(b.dataset.oauth); if (r && r.user) await enter(r.user); }
@@ -3983,7 +3983,7 @@ function settingsPage() {
       </div>
       ${DEMO ? `<div class="list" style="margin-top:28px"><button class="list-row btn accent" data-demoreset>Demo zurücksetzen</button></div><div class="list-foot">Demo-Modus: Daten liegen nur auf diesem Gerät.</div>` : ''}
       <div class="list" style="margin-top:28px"><button class="list-row btn danger" data-logout>Abmelden</button></div>
-      <div class="list-foot" style="text-align:center;margin-top:18px">Gym Tracker ${APP_VERSION}${DEMO ? ' · Demo' : ''}</div>`;
+      <div class="list-foot" style="text-align:center;margin-top:18px">Pumpo ${APP_VERSION}${DEMO ? ' · Demo' : ''}</div>`;
     const lim = { goalWeek: [1, 7, 1], goalSteps: [1000, 40000, 500], goalKcal: [100, 3000, 50], goalFood: [1000, 6000, 100], goalSleep: [240, 720, 15], goalStreak: [2, 104, 1] };
     p.scroll.querySelectorAll('[data-inc],[data-dec]').forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.inc || b.dataset.dec; const [mn, mx, st] = lim[k];
