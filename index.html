@@ -1014,6 +1014,7 @@ button.prev{height:36px;border-radius:10px;color:var(--text-2)}button.prev:activ
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pv-read{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(140,203,255,.14);color:var(--accent);font-size:16px;font-weight:600;box-shadow:inset 0 0 0 .5px rgba(140,203,255,.3)}
 .pv-read span{font-size:22px;line-height:1}
+.aseg.amode{margin-bottom:18px}
 </style>
 </head>
 <body>
@@ -3162,7 +3163,7 @@ async function showAuth(msg) {
   $('#tabbar').hidden = true;
   let prov = { google: false, apple: false, phone: false };
   try { prov = await api.authProviders(); } catch (e) { console.warn(e); }
-  let via = 'email', step = 'start', target = '', cooldown = 0, timer = null;
+  let via = 'email', step = 'start', target = '', cooldown = 0, timer = null, amode = 'login';
   const root = h(`<div class="screen auth"><div class="inner">
     <img class="logo" src="./icons/icon-192.png" alt="">
     <h1>Pumpo</h1>
@@ -3180,18 +3181,21 @@ async function showAuth(msg) {
   const enter = async (user) => { document.activeElement && document.activeElement.blur(); await enterApp(user); };
   function drawStart() {
     step = 'start'; clearInterval(timer);
+    const reg = amode === 'signup';
     box.innerHTML = `
-      ${prov.apple || prov.google ? `<div class="sso">${prov.apple ? `<button class="sso-btn apple" data-oauth="apple">${LOGO_APPLE}<span>Mit Apple fortfahren</span></button>` : ''}${prov.google ? `<button class="sso-btn google" data-oauth="google">${LOGO_GOOGLE}<span>Mit Google fortfahren</span></button>` : ''}</div>
+      <div class="aseg amode${reg ? ' r' : ''}"><div class="knob"></div><button type="button" class="${reg ? '' : 'on'}" data-amode="login">Anmelden</button><button type="button" class="${reg ? 'on' : ''}" data-amode="signup">Registrieren</button></div>
+      ${prov.apple || prov.google ? `<div class="sso">${prov.apple ? `<button class="sso-btn apple" data-oauth="apple">${LOGO_APPLE}<span>${reg ? 'Mit Apple registrieren' : 'Mit Apple fortfahren'}</span></button>` : ''}${prov.google ? `<button class="sso-btn google" data-oauth="google">${LOGO_GOOGLE}<span>${reg ? 'Mit Google registrieren' : 'Mit Google fortfahren'}</span></button>` : ''}</div>
         <div class="or"><span>oder</span></div>` : ''}
       ${prov.phone ? `<div class="aseg${via === 'phone' ? ' r' : ''}"><div class="knob"></div><button type="button" class="${via === 'email' ? 'on' : ''}" data-via="email">E-Mail</button><button type="button" class="${via === 'phone' ? 'on' : ''}" data-via="phone">Telefon</button></div>` : ''}
       <form novalidate class="otp-form">
         <label class="tf"><span class="tf-l">${via === 'email' ? 'E-Mail' : 'Handynummer'}</span>
           ${via === 'email' ? `<input name="id" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name@beispiel.de" value="${esc(via === 'email' ? target : '')}">`
             : `<input name="id" type="tel" inputmode="tel" autocomplete="tel" placeholder="0171 2345678" value="${esc(via === 'phone' ? target : '')}">`}</label>
-        <button class="primary" type="submit"><span>Code senden</span></button>
+        <button class="primary" type="submit"><span>${reg ? 'Konto erstellen' : 'Code senden'}</span></button>
       </form>
-      <button class="linkbtn" data-pw>Mit Passwort anmelden</button>
-      <div class="auth-foot">Wir schicken dir einen 6-stelligen Code – kein Passwort nötig. Neu hier? Der Account wird dabei automatisch angelegt.</div>`;
+      <button class="linkbtn" data-pw>${reg ? 'Lieber mit Passwort registrieren' : 'Mit Passwort anmelden'}</button>
+      <div class="auth-foot">${reg ? 'Wir schicken dir einen 6-stelligen Code zur Bestätigung – damit ist dein Konto sofort erstellt. Kein Passwort nötig.' : 'Wir schicken dir einen 6-stelligen Code – kein Passwort nötig.'}</div>`;
+    box.querySelectorAll('[data-amode]').forEach((b) => b.addEventListener('click', () => { amode = b.dataset.amode; say(''); drawStart(); }));
     box.querySelectorAll('[data-oauth]').forEach((b) => b.addEventListener('click', async () => {
       busy(b, true); say('');
       try { const r = await api.oauth(b.dataset.oauth); if (r && r.user) await enter(r.user); }
@@ -3244,7 +3248,7 @@ async function showAuth(msg) {
     paint(); setTimeout(() => inp.focus(), 250);
   }
   function drawPassword() {
-    step = 'pw'; let mode = 'login';
+    step = 'pw'; let mode = 'login'; const wantSignup = amode === 'signup';
     box.innerHTML = `<form novalidate class="pw-form">
       <div class="aseg"><div class="knob"></div><button type="button" class="on" data-m="login">Anmelden</button><button type="button" data-m="signup">Registrieren</button></div>
       <label class="tf"><span class="tf-l">E-Mail</span><input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="name@beispiel.de"></label>
@@ -3260,6 +3264,7 @@ async function showAuth(msg) {
     }));
     f.querySelectorAll('input').forEach((i) => i.addEventListener('input', () => i.closest('.tf').classList.remove('bad')));
     $('[data-otp]', box).addEventListener('click', () => { say(''); drawStart(); });
+    if (wantSignup) seg.querySelector('[data-m="signup"]').click();
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = f.email.value.trim(), password = f.password.value;
