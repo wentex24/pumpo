@@ -1008,6 +1008,12 @@ button.prev{height:36px;border-radius:10px;color:var(--text-2)}button.prev:activ
 .pv-chk input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
 .pv-foot .primary:disabled{opacity:.45}
 .auth-foot a{color:var(--accent)}
+.pv-ok{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:14px;line-height:1.45;color:var(--text-2);text-align:left}
+.pv-ok input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}.pv-ok a{color:var(--accent)}
+.pv-ok.bad{animation:shake .4s}.pv-ok.bad span{color:#FF8A80}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pv-read{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(140,203,255,.14);color:var(--accent);font-size:16px;font-weight:600;box-shadow:inset 0 0 0 .5px rgba(140,203,255,.3)}
+.pv-read span{font-size:22px;line-height:1}
 </style>
 </head>
 <body>
@@ -1027,7 +1033,7 @@ button.prev{height:36px;border-radius:10px;color:var(--text-2)}button.prev:activ
 /* ════════════════════════════════════════════════════════════════
    Grunddaten
    ════════════════════════════════════════════════════════════════ */
-const APP_VERSION = '4.2';
+const APP_VERSION = '4.3';
 const DEMO = new URLSearchParams(location.search).has('demo');
 const CONFIGURED = !!(SUPABASE_URL && SUPABASE_KEY);
 
@@ -3163,6 +3169,8 @@ async function showAuth(msg) {
     <div class="lead">Dein Training. Jeder Satz, jeder Fortschritt.</div>
     <div class="auth-box"></div>
     <div class="form-msg" role="status" aria-live="polite"></div>
+    <label class="pv-ok"><input type="checkbox" data-pvok${(store.get('gt.privacy', null) || {}).v === PRIV_VER ? ' checked' : ''}><span>Ich akzeptiere den Datenschutzhinweis und die <a href="nutzungsbedingungen.html" target="_blank">Nutzungsbedingungen</a> und willige in die Verarbeitung meiner Gesundheitsdaten ein.</span></label>
+    <button type="button" class="pv-read" data-privacy>Datenschutzhinweis lesen<span>›</span></button>
   </div></div>`);
   screenRoot.innerHTML = ''; screenRoot.appendChild(root);
   const box = $('.auth-box', root), m = $('.form-msg', root);
@@ -3183,7 +3191,7 @@ async function showAuth(msg) {
         <button class="primary" type="submit"><span>Code senden</span></button>
       </form>
       <button class="linkbtn" data-pw>Mit Passwort anmelden</button>
-      <div class="auth-foot">Wir schicken dir einen 6-stelligen Code – kein Passwort nötig. Neu hier? Der Account wird dabei automatisch angelegt.<br><a href="#" data-privacy>Datenschutz</a> · <a href="nutzungsbedingungen.html" target="_blank">Nutzungsbedingungen</a></div>`;
+      <div class="auth-foot">Wir schicken dir einen 6-stelligen Code – kein Passwort nötig. Neu hier? Der Account wird dabei automatisch angelegt.</div>`;
     box.querySelectorAll('[data-oauth]').forEach((b) => b.addEventListener('click', async () => {
       busy(b, true); say('');
       try { const r = await api.oauth(b.dataset.oauth); if (r && r.user) await enter(r.user); }
@@ -4092,7 +4100,6 @@ async function boot() {
     try { user = (await api.signIn('demo@lokal.test', 'demo-demo')).user; }
     catch { user = (await api.signUp('demo@lokal.test', 'demo-demo')).user; }
   }
-  if (!DEMO) await ensureConsent();
   if (user) await enterApp(user); else showAuth();
 
   api.onAuth((ev, u) => {
@@ -4198,6 +4205,18 @@ async function ensureConsent() {
   await privacyPage(false);
 }
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-privacy]'); if (a) { e.preventDefault(); privacyPage(true); } });
+
+/* Anmeldung erst nach Haken bei Datenschutz */
+document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('[data-pvok]')) { if (e.target.checked) store.set('gt.privacy', { v: PRIV_VER, at: new Date().toISOString() }); else store.del('gt.privacy'); e.target.closest('.pv-ok').classList.remove('bad'); } });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.auth button, .auth input[type=submit]');
+  if (!b || b.matches('[data-privacy]') || !b.closest('.auth')) return;
+  const ck = document.querySelector('[data-pvok]');
+  if (!ck || ck.checked) return;
+  if (!b.matches('.primary, .sso-btn')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const l = ck.closest('.pv-ok'); l.classList.remove('bad'); void l.offsetWidth; l.classList.add('bad');
+}, true);
 /* Liquid Glass: Licht folgt dem Finger, Kacheln neigen sich leicht */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
