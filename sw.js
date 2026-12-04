@@ -1,7 +1,7 @@
 // Gym Tracker – Service Worker
 // Network-first für die App-Dateien (immer aktuell, offline aus dem Cache).
 // Supabase-Anfragen (Login, Daten) werden NIE gecacht.
-const CACHE = 'gym-tracker-v4-1';
+const CACHE = 'gym-tracker-v4-2';
 const APP_FILES = [
   './',
   './index.html',
