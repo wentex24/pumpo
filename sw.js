@@ -1,7 +1,7 @@
 // Pumpo – Service Worker
 // Network-first für die App-Dateien (immer aktuell, offline aus dem Cache).
 // Supabase-Anfragen (Login, Daten) werden NIE gecacht.
-const CACHE = 'pumpo-v3';
+const CACHE = 'pumpo-v6';
 const APP_FILES = [
   './',
   './index.html',
